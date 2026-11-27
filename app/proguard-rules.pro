@@ -1,2 +1,3 @@
 -keep class com.k2fsa.sherpa.onnx.** { *; }
+-keep class com.googlecode.tesseract.android.** { *; }
 -keep class cz.adaptech.tesseract4android.** { *; }

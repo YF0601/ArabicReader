@@ -125,11 +125,8 @@ class TtsEngine(private val context: Context) {
         isPlaying = true
         try {
             val sampleRate = audio.sampleRate
-            val bufferSize = AudioTrack.getMinBufferSize(
-                sampleRate,
-                AudioFormat.CHANNEL_OUT_MONO,
-                AudioFormat.ENCODING_PCM_FLOAT,
-            )
+            // MODE_STATIC：一次性把 PCM 数据写入内存，适合短音频（单词/整行）。
+            // 必须先 write 再 play；buffer 大小至少容纳全部采样（float = 4 字节）。
             val track = AudioTrack.Builder()
                 .setAudioAttributes(
                     AudioAttributes.Builder()
@@ -144,13 +141,13 @@ class TtsEngine(private val context: Context) {
                         .setChannelMask(AudioFormat.CHANNEL_OUT_MONO)
                         .build()
                 )
-                .setBufferSizeInBytes(bufferSize.coerceAtLeast(audio.samples.size * 4))
-                .setTransferMode(AudioTrack.MODE_ONCE)
+                .setBufferSizeInBytes(audio.samples.size * 4)
+                .setTransferMode(AudioTrack.MODE_STATIC)
                 .build()
 
             audioTrack = track
-            track.play()
             track.write(audio.samples, 0, audio.samples.size, AudioTrack.WRITE_BLOCKING)
+            track.play()
 
             // 等待播放完成（按采样数估算时长 + 余量）
             val durationMs = (audio.samples.size.toLong() * 1000 / sampleRate) + 200
