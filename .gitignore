@@ -1,0 +1,16 @@
+# Gradle 构建产物
+.gradle/
+build/
+app/build/
+local.properties
+
+# 模型文件（由 CI 脚本下载，不提交到仓库）
+app/src/main/assets/tessdata/*.traineddata
+app/src/main/assets/tts/*.onnx
+app/src/main/assets/tts/tokens.txt
+app/src/main/assets/tts/espeak-ng-data/
+
+# Android Studio
+.idea/
+*.iml
+.DS_Store
